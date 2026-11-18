@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not Gambling at all</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+<style>
+
+@font-face{
+  font-family: "MochiBold";
+  src: url("mochibold.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+  
+h1 {
+    color: white;
+    text-shadow:
+      0 4px 10px rgba(255,105,180,0.6),
+      0 8px 20px rgba(255,105,180,0.4);
+}
+
+:root{
+  --h:88px; /* item height: keep in sync with H in the script */
+  --pink:#FFD1E3; --pink-glow:#FFFFFF;
+  --ink:#FFFFFF; --edge:#FFFFFF;
+  --sun:#ffc9e9; --sun-edge:#c90083; --soft:#ffffff;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--pink)}
+body{
+  margin:0;
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:"MochiBold", sans-serif;
+  color:#fff;
+  line-height:1.5;
+
+  background-image: url("59f3bb80372b7bc47f9859ee8877e2c9.gif");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+
+  position: relative;
+}
+  
+body::after{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.13; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+main{width:100%; max-width:780px; padding:48px 20px 56px; text-align:center; position:relative; z-index:1}
+h1{
+  margin:0; font-weight:800; font-size:clamp(2.5rem,8vw,4.6rem); line-height:.98; letter-spacing:-.025em;
+  font-variation-settings:"opsz" 96;
+}
+.lede{margin:16px auto 0; max-width:32ch; font-size:1.15rem; color:var(--soft)}
+
+.reel{
+  position:relative;
+  width:min(92vw,480px);
+  height:calc(var(--h)*5);
+  margin:40px auto 0;
+
+  border-radius:24px;
+
+  background:rgba(255,255,255,.03);
+
+  backdrop-filter:blur(2px);
+  -webkit-backdrop-filter:blur(2px);
+
+  border:1px solid rgba(255,255,255,.28);
+
+  box-shadow:
+    0 0 20px rgba(255,255,255,.08),
+    0 20px 60px rgba(0,0,0,.25);
+
+  overflow:hidden;
+}
+  .reel::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255,255,255,.25) 0%,
+      rgba(255,255,255,.08) 20%,
+      transparent 45%
+    );
+
+  border-radius:inherit;
+}
+.view{
+  position:absolute; inset:0; overflow:hidden; border-radius:24px;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 76%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 76%,transparent 100%);
+}
+.strip{position:absolute; left:0; right:0; top:0; will-change:transform}
+.item{height:var(--h); padding:6px 16px}
+.card{
+  height:100%; display:flex; align-items:center; justify-content:center; text-align:center;
+  padding:0 18px; border-radius:14px;
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.14); border-left:6px solid var(--c,#4b69ff);
+  font-weight:700; font-size:clamp(1.15rem,4.6vw,1.5rem); line-height:1.15; overflow-wrap:anywhere;
+  transition:transform .3s ease, background .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+.card{
+  filter: blur(0px);
+  transition:
+    transform .3s ease,
+    background .3s ease,
+    box-shadow .3s ease,
+    filter .3s ease;
+}
+
+.reel.spinning .card{
+  filter: blur(3px);
+}
+
+.reel.done .card{
+  filter: blur(0);
+}
+.card.ph{color:var(--soft); font-weight:500; font-size:1.05rem}
+.item.win .card{
+  background:rgba(255,255,255,.12);
+
+  border:1px solid rgba(255,158,216,.8);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.3),
+    0 0 25px rgba(255,158,216,.8),
+    0 0 60px rgba(255,158,216,.45);
+
+  text-shadow:
+    0 0 8px rgba(255,158,216,.9);
+}
+.marker{position:absolute; left:-14px; right:-14px; top:50%; height:0; pointer-events:none}
+.marker b{
+  position:absolute;
+  left:20px;
+  right:20px;
+  top:-2px;
+
+  height:3px;
+
+  background:#ff9ed8;
+
+  opacity:.75;
+
+  border-radius:999px;
+
+  box-shadow:
+    0 0 8px rgba(255,158,216,.6),
+    0 0 20px rgba(255,158,216,.4);
+}
+.marker i{
+  position:absolute;
+  top:-24px;
+  border:14px solid transparent;
+}
+
+.marker i:first-child{
+  left:-8;
+  border-left:32px solid #ff8fcf;
+  border-right:0;
+}
+
+.marker i:last-child{
+  position:absolute;
+  right:14px;                      /* .marker sticks out 14px past the box, so this sits the arrow flush on the right edge */
+  top:0;
+  transform:translateY(-50%);      /* centred on the middle of the edge */
+
+  width:0;
+  height:0;
+  border-top:22px solid transparent;
+  border-bottom:22px solid transparent;
+  border-left:0;
+  border-right:36px solid rgba(255,143,207,.22);   /* see-through pink, points left into the box */
+
+  filter:
+    drop-shadow(0 0 6px rgba(255,143,207,.9))
+    drop-shadow(0 0 16px rgba(255,143,207,.8))
+    drop-shadow(0 0 32px rgba(255,143,207,.6));
+}
+.reel.done .marker b{opacity:0}
+
+.controls{display:flex; justify-content:center; align-items:center; gap:14px; flex-wrap:wrap; margin-top:34px}
+button{font:inherit; cursor:pointer; border:0}
+button:focus-visible{outline:3px solid #fff; outline-offset:4px}
+button:disabled{opacity:.5; cursor:not-allowed}
+.go,
+.ghost{
+  width:190px;
+  height:58px;
+
+  border-radius:999px;
+
+  background:rgba(255,255,255,.08);
+
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+
+  border:1px solid rgba(255,255,255,.35);
+
+  color:#fff;
+  font-weight:700;
+  font-size:1rem;
+
+  text-shadow:
+    0 0 8px rgba(255,105,180,.5);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.35),
+    0 0 15px rgba(255,105,180,.15),
+    0 8px 24px rgba(0,0,0,.2);
+
+  transition:all .25s ease;
+  cursor:pointer;
+
+  position:relative;
+  overflow:hidden;
+}
+  
+ 
+.go::before,
+.ghost::before{
+  content:"";
+  position:absolute;
+  inset:0;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255,255,255,.35) 0%,
+      rgba(255,255,255,.1) 20%,
+      transparent 45%
+    );
+
+  pointer-events:none;
+}
+.go:hover:not(:disabled),
+.ghost:hover:not(:disabled){
+  transform:translateY(-4px);
+
+  background:rgba(255,255,255,.14);
+
+  border-color:rgba(255,105,180,.7);
+
+   box-shadow:
+    0 0 30px rgba(255,105,180,.45),
+    0 0 60px rgba(255,105,180,.25),
+    0 0 120px rgba(255,105,180,.15),
+    0 20px 50px rgba(0,0,0,.25);
+    }
+.go:active:not(:disabled),
+.ghost:active:not(:disabled){
+  transform:translateY(-1px);
+}
+.reel.spinning{
+  animation:pulseGlow 1.5s ease-in-out infinite;
+}
+
+@keyframes pulseGlow{
+  0%,100%{
+    box-shadow:
+      0 0 20px rgba(255,105,180,.3),
+      0 0 50px rgba(255,105,180,.15);
+  }
+
+  50%{
+    box-shadow:
+      0 0 40px rgba(255,105,180,.6),
+      0 0 90px rgba(255,105,180,.3);
+  }
+}
+.ghost:hover:not(:disabled){background:rgba(255,255,255,.12)}
+#status{min-height:1.6em; margin:18px 0 0; color:var(--soft); font-size:.98rem}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+@media (prefers-reduced-motion: reduce){.card{transition:none}}
+@media (max-width:480px){.go{padding:16px 34px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Not Gambling at all</h1>
+  <p class="lede">Spin to Win</p>
+
+  <div id="reel" class="reel" aria-hidden="true">
+    <div class="view"><div id="strip" class="strip"></div></div>
+    <div class="marker"><b></b><i></i><i></i></div>
+  </div>
+  <p id="live" class="sr" aria-live="polite"></p>
+
+  <div class="controls">
+    <button id="go" class="go" type="button">Spin to win</button>
+    <button id="copy" class="ghost" type="button" disabled>Copy result</button>
+    <button id="snd" class="ghost" type="button" aria-pressed="true">Sound on</button>
+  </div>
+
+</main>
+
+<script>
+(function () {
+  // ▼▼ PASTE YOUR RESULTS HERE: one per line, keep the quotes and the commas ▼▼
+  var NAMES = [
+    "Win",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+    "Loss",
+  ];
+  // ▲▲ END OF LIST ▲▲
+
+  var seen = {};
+  var names = NAMES
+  .map(function (n) { return String(n).trim(); })
+  .filter(function (n) { return n; });
+
+  var H = 88, VIS = 5, CENTER = H * VIS / 2;   // H must match --h in the CSS
+  var L = 70, START = 66, WIN = 10;            // strip length, start slot, landing slot
+  var reel = document.getElementById("reel");
+  var strip = document.getElementById("strip");
+  var live = document.getElementById("live");
+  var go = document.getElementById("go");
+  var copyBtn = document.getElementById("copy");
+  var sndBtn = document.getElementById("snd");
+  
+  var bag = [], last = "", current = "", spinning = false, msgTimer = null;
+  var popupAllowed = false;
+  var soundOn = true, ctx = null, lastTick = 0, lastJ = 0, view = [], arr = [];
+
+  function color() {
+  var colors = [
+    "#ff8fcf",
+    "#ffb6df",
+    "#ffc9e9",
+    "#ff74c8"
+  ];
+
+  return colors[Math.floor(Math.random() * colors.length)];
+}
+  function randName(avoid) {
+    var n = "";
+    for (var t = 0; t < 8; t++) {
+      n = names[Math.floor(Math.random() * names.length)];
+      if (n !== avoid || names.length < 2) break;
+    }
+    return n;
+  }
+  function item(n, ph) { return { n: n, c: ph ? "rgba(255,255,255,.35)" : color(), ph: !!ph }; }
+  function yFor(idx, off) { return CENTER - (idx + 0.5) * H + (off || 0); }
+  function render(y) { strip.style.transform = "translateY(" + y + "px)"; }
+
+  function build(winner) {
+    arr = [];
+    var prev = "";
+    for (var i = 0; i < L; i++) {
+      var n = names.length ? randName(prev) : "";
+      arr.push(item(n));
+      prev = n;
+    }
+    for (var k = 0; k < VIS; k++) arr[START - 2 + k] = view[k];
+    if (winner) arr[WIN] = winner;
+    strip.textContent = "";
+    arr.forEach(function (it) {
+      var d = document.createElement("div");
+      d.className = "item";
+      var c = document.createElement("div");
+      c.className = "card" + (it.ph ? " ph" : "");
+      c.style.setProperty("--c", it.c);
+      c.textContent = it.n;
+      d.appendChild(c);
+      strip.appendChild(d);
+    });
+  }
+
+  function refill() {
+    bag = names.slice();
+    for (var i = bag.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = bag[i]; bag[i] = bag[j]; bag[j] = t;
+    }
+    if (bag.length > 1 && bag[bag.length - 1] === last) {
+      var t2 = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = t2;
+    }
+  }
+
+  function tick() {
+    if (!soundOn || !ctx) return;
+    var now = performance.now();
+    if (now - lastTick < 40) return;
+    lastTick = now;
+    try {
+      var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+      o.type = "square"; o.frequency.value = 880 + Math.random() * 120;
+      g.gain.setValueAtTime(0.04, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + 0.035);
+    } catch (e) {}
+  }
+
+    var winTimer = null;
+
+  function celebrateWin() {
+    // victory sound
+    if (soundOn) {
+      try {
+        var audio = new Audio("win.mp3");
+        audio.volume = 0.8;
+        audio.play().catch(function () {});
+      } catch (e) {}
+    }
+
+    // popup
+var pop = window.open(
+  "",
+  "winner",
+  "width=" + w + ",height=" + h
+);
+
+if (!pop) {
+  alert("Please allow popups for this website.");
+  return;
+}
+
+
+    pop.document.write(
+      '<html><head><title>Winner!</title><style>' +
+      'body{margin:0;display:flex;justify-content:center;align-items:center;' +
+      'height:100vh;background:#000;color:#ff9ed8;font-family:sans-serif;font-size:48px;' +
+      'text-shadow:0 0 10px #ff9ed8,0 0 30px #ff9ed8;}' +
+      '</style></head><body>🎉 YOU WON! 🎉</body></html>'
+    );
+    pop.document.close();
+
+    var x = 100, y = 100, dx = 15, dy = 15;
+
+    clearInterval(winTimer);
+    winTimer = setInterval(function () {
+      if (pop.closed) { clearInterval(winTimer); return; }
+
+      x += dx;
+      y += dy;
+
+      if (x <= 0 || x >= screen.availWidth - w) dx *= -1;
+      if (y <= 0 || y >= screen.availHeight - h) dy *= -1;
+
+      pop.moveTo(x, y);
+    }, 20);
+  }
+
+  
+
+  function finish(name, j) {
+    spinning = false;
+    reel.classList.remove("spinning");
+    current = name;
+    lastJ = j;
+    view = arr.slice(WIN - 2, WIN + 3);
+    strip.children[WIN].classList.add("win");
+    reel.classList.add("done");
+    go.disabled = false;
+    go.textContent = "Spin to win";
+    copyBtn.disabled = false;
+
+    if (name === "Win") celebrateWin();
+  }
+
+  function spin() {
+    if (!names.length || spinning) return;
+    spinning = true;
+    reel.classList.add("spinning");
+    go.disabled = true; copyBtn.disabled = true;
+
+    reel.classList.remove("done");
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === "suspended") ctx.resume();
+    } catch (e) { ctx = null; }
+
+    
+    var name = names[Math.floor(Math.random() * names.length)];
+    last = name;
+
+    build(item(name));
+    var j = (Math.random() * 2 - 1) * 0.38 * H;
+    var y0 = yFor(START, lastJ), y1 = yFor(WIN, j);
+    render(y0);
+
+    var dur = 5200 + Math.random() * 700, t0 = performance.now();
+    var lastIdx = Math.floor((CENTER - y0) / H);
+    function frame() {
+      var t = Math.min(1, Math.max(0, (performance.now() - t0) / dur));
+      var e = 1 - Math.pow(1 - t, 4);
+      var y = y0 + (y1 - y0) * e;
+      render(y);
+      var idx = Math.floor((CENTER - y) / H);
+      if (idx !== lastIdx) { lastIdx = idx; tick(); }
+      if (t < 1) requestAnimationFrame(frame);
+      else { render(y1); finish(name, j); }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  go.addEventListener("click", function () {
+
+  if (!popupAllowed) {
+
+    const testPopup = window.open(
+      "",
+      "_blank",
+      "width=300,height=150"
+    );
+
+    if (!testPopup) {
+      alert(
+        "⚠️ Please allow popups for this website."
+      );
+      return;
+    }
+
+    testPopup.document.write(`
+      <html>
+      <body style="
+        background:black;
+        color:#ff9ed8;
+        font-family:sans-serif;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        height:100vh;
+        margin:0;
+        text-align:center;
+      ">
+        ✅ Popups Enabled
+      </body>
+      </html>
+    `);
+
+    setTimeout(function () {
+      testPopup.close();
+    }, 1000);
+
+    popupAllowed = true;
+  }
+
+  spin();
+});
+  copyBtn.addEventListener("click", function () {
+    if (!current) return;
+    var fail = function () { message("Couldn’t copy. Select the name and copy it by hand."); };
+    try {
+      navigator.clipboard.writeText(current).then(function () { message("Copied " + current); }, fail);
+    } catch (e) { fail(); }
+  });
+
+  sndBtn.addEventListener("click", function () {
+    soundOn = !soundOn;
+    sndBtn.textContent = soundOn ? "Sound on" : "Sound off";
+    sndBtn.setAttribute("aria-pressed", String(soundOn));
+  });
+
+  // Idle reel: random names with a placeholder in the middle
+  if (names.length) {
+    view = [item(randName("")), item(randName("")), item("Ready to start?", true), item(randName("")), item(randName(""))];
+    build(null);
+    render(yFor(START));
+  } else {
+    go.disabled = true;
+    message("Add names to the NAMES list in the page code to get started.");
+  }
+})();
+</script>
+</body>
+</html>
